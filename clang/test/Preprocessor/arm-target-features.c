@@ -854,6 +854,10 @@
 // CHECK-V81A: #define __ARM_FEATURE_QRDMX 1
 // CHECK-V81A: #define __ARM_FP 0xe
 
+// RUN: %clang -target arm-none-none-eabi -march=armv8-a+rdm -x c -E -dM %s -o - | FileCheck -match-full-lines --check-prefix=CHECK-V8A-RDM %s
+// CHECK-V8A-RDM: #define __ARM_FEATURE_QRDMX 1
+// CHECK-V8A-RDM: #define __ARM_NEON 1
+
 // RUN: %clang -target armv8.2a-none-none-eabi -x c -E -dM %s -o - | FileCheck -match-full-lines --check-prefix=CHECK-V82A %s
 // CHECK-V82A: #define __ARM_ARCH 8
 // CHECK-V82A: #define __ARM_ARCH_8_2A__ 1

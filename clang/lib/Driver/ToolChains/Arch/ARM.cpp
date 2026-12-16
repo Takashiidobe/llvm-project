@@ -782,8 +782,8 @@ fp16_fml_fallthrough:
 
     // Disable all features relating to hardware FP, not already disabled by the
     // above call.
-    Features.insert(Features.end(),
-                    {"-dotprod", "-fp16fml", "-bf16", "-mve", "-mve.fp"});
+    Features.insert(Features.end(), {"-dotprod", "-fp16fml", "-bf16", "-mve",
+                                     "-mve.fp", "-rdm"});
     HasFPRegs = false;
     FPUKind = llvm::ARM::FK_NONE;
   } else if (FPUKind == llvm::ARM::FK_NONE ||
@@ -794,7 +794,7 @@ fp16_fml_fallthrough:
     // FPU, but not the FPU registers, thus MVE-I, which depends only on the
     // latter, is still supported.
     Features.insert(Features.end(),
-                    {"-dotprod", "-fp16fml", "-bf16", "-mve.fp"});
+                    {"-dotprod", "-fp16fml", "-bf16", "-mve.fp", "-rdm"});
     HasFPRegs = hasIntegerMVE(Features);
     FPUKind = llvm::ARM::FK_NONE;
   }
@@ -831,8 +831,8 @@ fp16_fml_fallthrough:
   if (ItSimd != Features.rend())
     HasSimd = ItSimd->starts_with("+");
   if (!HasSimd && FPUSupportsNeon)
-    Features.insert(Features.end(),
-                    {"-sha2", "-aes", "-crypto", "-dotprod", "-bf16", "-i8mm"});
+    Features.insert(Features.end(), {"-sha2", "-aes", "-crypto", "-dotprod",
+                                     "-bf16", "-i8mm", "-rdm"});
 
   // For Arch >= ARMv8.0 && A or R profile:  crypto = sha2 + aes
   // Rather than replace within the feature vector, determine whether each
@@ -847,6 +847,7 @@ fp16_fml_fallthrough:
   bool HasBF16 = false;
   bool HasDotprod = false;
   bool HasI8MM = false;
+  bool HasRDM = false;
   const auto ItCrypto =
       llvm::find_if(llvm::reverse(Features), [](const StringRef F) {
         return F.contains("crypto");
@@ -868,6 +869,9 @@ fp16_fml_fallthrough:
   const auto ItI8MM =
       llvm::find_if(llvm::reverse(Features),
                     [](const StringRef F) { return F.contains("i8mm"); });
+  const auto ItRDM =
+      llvm::find_if(llvm::reverse(Features),
+                    [](const StringRef F) { return F.contains("rdm"); });
   if (ItSHA2 != Features.rend())
     HasSHA2 = ItSHA2->starts_with("+");
   if (ItAES != Features.rend())
@@ -878,6 +882,8 @@ fp16_fml_fallthrough:
     HasDotprod = ItDotprod->starts_with("+");
   if (ItI8MM != Features.rend())
     HasI8MM = ItI8MM->starts_with("+");
+  if (ItRDM != Features.rend())
+    HasRDM = ItRDM->starts_with("+");
   if (ItCrypto != Features.rend()) {
     if (HasSHA2 && HasAES)
       Features.push_back("+crypto");
@@ -893,7 +899,7 @@ fp16_fml_fallthrough:
       Features.push_back("-aes");
   }
   // If any of these features are enabled, NEON should also be enabled.
-  if (HasAES || HasSHA2 || HasBF16 || HasDotprod || HasI8MM)
+  if (HasAES || HasSHA2 || HasBF16 || HasDotprod || HasI8MM || HasRDM)
     Features.push_back("+neon");
 
   if (HasSHA2 || HasAES) {

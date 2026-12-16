@@ -203,6 +203,11 @@ def FeatureDotProd        : SubtargetFeature<"dotprod", "HasDotProd", "true",
                                              "Enable support for dot product instructions",
                                              [FeatureNEON]>;
 
+// True if Armv8.1-A Rounding Double Multiply Add/Subtract instructions are supported.
+def FeatureRDM            : SubtargetFeature<"rdm", "HasRDM", "true",
+                                             "Enable Armv8.1-A Rounding Double Multiply Add/Subtract instructions",
+                                             [FeatureNEON]>;
+
 // True if the processor supports RAS extensions.
 // Not to be confused with FeatureHasRetAddrStack (return address stack).
 def FeatureRAS            : SubtargetFeature<"ras", "HasRAS", "true",
@@ -698,7 +703,7 @@ def HasV8Ops    : SubtargetFeature<"v8", "HasV8Ops", "true",
 
 def HasV8_1aOps : SubtargetFeature<"v8.1a", "HasV8_1aOps", "true",
                                    "Support ARM v8.1a instructions",
-                                   [HasV8Ops]>;
+                                   [HasV8Ops, FeatureRDM]>;
 
 def HasV8_2aOps : SubtargetFeature<"v8.2a", "HasV8_2aOps", "true",
                                    "Support ARM v8.2a instructions",
