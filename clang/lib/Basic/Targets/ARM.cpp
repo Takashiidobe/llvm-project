@@ -465,8 +465,11 @@ bool ARMTargetInfo::initFeatureMap(
       FixedFeature = "-thumb-mode";
     else if (Feature == "+thumb")
       FixedFeature = "+thumb-mode";
-    else
+    else {
+      if (Feature == "+v8.1a")
+        Features["rdm"] = true;
       FixedFeature = Feature;
+    }
     UpdatedFeaturesVec.push_back(FixedFeature.str());
   }
 
@@ -488,6 +491,7 @@ bool ARMTargetInfo::handleTargetFeatures(std::vector<std::string> &Features,
   // Note that SoftFloatABI is initialized in our constructor.
   HWDiv = 0;
   DotProd = 0;
+  HasRDM = 0;
   HasMatMul = 0;
   HasPAC = 0;
   HasBTI = 0;
@@ -557,6 +561,8 @@ bool ARMTargetInfo::handleTargetFeatures(std::vector<std::string> &Features,
       HasFastHalfType = true;
     } else if (Feature == "+dotprod") {
       DotProd = true;
+    } else if (Feature == "+rdm") {
+      HasRDM = true;
     } else if (Feature == "+mve") {
       MVE |= MVE_INT;
     } else if (Feature == "+mve.fp") {
@@ -633,6 +639,7 @@ bool ARMTargetInfo::hasFeature(StringRef Feature) const {
       .Case("hwdiv", HWDiv & HWDivThumb)
       .Case("hwdiv-arm", HWDiv & HWDivARM)
       .Case("mve", hasMVE())
+      .Case("rdm", HasRDM)
       .Default(false);
 }
 
@@ -675,9 +682,7 @@ bool ARMTargetInfo::setFPMath(StringRef Name) {
 }
 
 void ARMTargetInfo::getTargetDefinesARMV81A(const LangOptions &Opts,
-                                            MacroBuilder &Builder) const {
-  Builder.defineMacro("__ARM_FEATURE_QRDMX", "1");
-}
+                                            MacroBuilder &Builder) const {}
 
 void ARMTargetInfo::getTargetDefinesARMV82A(const LangOptions &Opts,
                                             MacroBuilder &Builder) const {
@@ -995,6 +1000,9 @@ void ARMTargetInfo::getTargetDefines(const LangOptions &Opts,
   // Armv8.2-A dot product intrinsics
   if (DotProd)
     Builder.defineMacro("__ARM_FEATURE_DOTPROD", "1");
+
+  if (HasRDM)
+    Builder.defineMacro("__ARM_FEATURE_QRDMX", "1");
 
   if (HasMatMul)
     Builder.defineMacro("__ARM_FEATURE_MATMUL_INT8", "1");
